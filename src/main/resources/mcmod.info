@@ -1,0 +1,12 @@
+[
+  {
+    "modid": "pattheworld",
+    "name": "Pat The World",
+    "description": "PAT PAT PAT PAT PAT PAT PAT PAT PAT PAT PAT PAT",
+    "authorList": ["Cool_Bread,Sss189"],
+    "dependencies": ["required:forge@[14.23.5.2860,)",
+      "optional:curseofabyss"
+    ]
+
+  }
+]
