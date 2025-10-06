@@ -91,10 +91,10 @@ public class CommandForceDrop extends CommandBase {
             // 7. 结果反馈
             String lootInfo = (lootingLevel > 0) ? " with Looting " + lootingLevel : "";
             String message = String.format("Successfully forced the last patted entity (%s) to drop its loot%s.", target.getName(), lootInfo);
-            sender.sendMessage(new TextComponentString(TextFormatting.GREEN + message));
+            //sender.sendMessage(new TextComponentString(TextFormatting.GREEN + message));
 
         } else {
-            sender.sendMessage(new TextComponentString(TextFormatting.YELLOW + "The last patted entity is not a living creature."));
+            sender.sendMessage(new TextComponentString(TextFormatting.YELLOW + "The last patted entity is not a living creature?"));
         }
     }
 
