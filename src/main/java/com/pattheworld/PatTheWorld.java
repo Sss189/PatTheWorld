@@ -1,6 +1,7 @@
 package com.pattheworld;
 
 import com.pattheworld.config.ModConfig;
+import net.minecraft.entity.CommandForceDrop;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -69,12 +70,16 @@ public class PatTheWorld {
             patTexturesDir.mkdirs();
         }
     }
+    @Mod.EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        // 使用 event 对象提供的 registerServerCommand 方法
+        event.registerServerCommand(new CommandForceDrop());
 
+
+    }
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
     }
 
-    @Mod.EventHandler
-    public void serverStarting(FMLServerStartingEvent event) {
-    }
+
 }

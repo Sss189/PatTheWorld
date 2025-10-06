@@ -36,6 +36,8 @@ public class PlayerEventHandler {
 
     private static final Map<UUID, Map<String, Long>> cooldownMap = new HashMap<>();
     private static final Map<UUID, Map<String, Long>> rewardBoostCooldownMap = new HashMap<>();
+    // 新增：用于存储玩家 UUID 和他们最后拍打的实体 ID
+    private static final Map<UUID, Integer> lastPattedEntityIdMap = new HashMap<>();
 
     @SubscribeEvent
     public static void onPlayerRightClickEntity(PlayerInteractEvent.EntityInteractSpecific event) {
@@ -90,7 +92,10 @@ public class PlayerEventHandler {
                 world.playSound(null, target.posX, target.posY, target.posZ, sound, SoundCategory.NEUTRAL, 1.0F, 1.0F);
             }
         }
-
+        // 记录玩家最后拍打的实体 ID
+        if (!world.isRemote) { // 确保只在服务器端记录
+            lastPattedEntityIdMap.put(player.getUniqueID(), target.getEntityId());
+        }
         // 发布自定义事件
         MinecraftForge.EVENT_BUS.post(new PatEvent(player, target, itemIdentifier));
     }
@@ -233,6 +238,10 @@ public class PlayerEventHandler {
                         }
                     }
                 }
+                if (!world.isRemote) { // 确保只在服务器端记录
+                    lastPattedEntityIdMap.put(player.getUniqueID(), target.getEntityId());
+                }
+
             } else {
                 if (enableDebugMessages) {
                     player.sendMessage(new TextComponentString("You cannot pat this creature with this item."));
@@ -336,5 +345,13 @@ public class PlayerEventHandler {
             return configItemDamage == -1 || actualItemDamage == configItemDamage;
         }
         return false;
+    }
+
+    public static int getLastPattedEntityId(UUID playerUUID) {
+        return lastPattedEntityIdMap.getOrDefault(playerUUID, -1);
+    }
+
+    public static Map<UUID, Integer> getLastPattedEntityIdMap() {
+        return lastPattedEntityIdMap;
     }
 }
