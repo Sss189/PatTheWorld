@@ -4,6 +4,7 @@ import baubles.api.cap.BaublesCapabilities;
 import baubles.api.cap.IBaublesItemHandler;
 import com.pattheworld.PatTheWorld;
 import com.pattheworld.config.ModConfig;
+import com.pattheworld.command.OperatorPlayerCommandSender;
 import com.pattheworld.network.MessagePatEntity;
 import com.pattheworld.network.PacketHandler;
 import net.minecraft.entity.player.EntityPlayer;
@@ -30,6 +31,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 import com.pattheworld.api.PatEvent; // 导入你的 PatEvent
+import com.pattheworld.api.PatRewardEvent;
 
 @Mod.EventBusSubscriber(modid = PatTheWorld.MODID)
 public class PlayerEventHandler {
@@ -74,7 +76,7 @@ public class PlayerEventHandler {
     private static void handleDefaultPatting(EntityPlayer player, EntityLivingBase target, World world, String itemIdentifier, boolean enableDebugMessages) {
         PatTheWorld.activatePatAnimation(target, itemIdentifier);
         PacketHandler.INSTANCE.sendToAllAround(
-                new MessagePatEntity(target.getEntityId()),
+                new MessagePatEntity(target.getEntityId(), itemIdentifier),
                 new NetworkRegistry.TargetPoint(
                                 world.provider.getDimension(),
                                 target.posX,
@@ -161,7 +163,7 @@ public class PlayerEventHandler {
             if (canPatTarget) {
                 PatTheWorld.activatePatAnimation(target, itemIdentifier);
                 PacketHandler.INSTANCE.sendToAllAround(
-                        new MessagePatEntity(target.getEntityId()),
+                        new MessagePatEntity(target.getEntityId(), itemIdentifier),
                         new NetworkRegistry.TargetPoint(
                                                 world.provider.getDimension(),
                                                 target.posX, target.posY, target.posZ, 64.0D)
@@ -219,13 +221,18 @@ public class PlayerEventHandler {
                 if (currentTime - lastTriggerTime < (long) currentItemConfig.commandCooldownSeconds * 1000) {
                 } else {
                     if (ThreadLocalRandom.current().nextDouble(0, 100) < triggerChance) {
+                        OperatorPlayerCommandSender commandSender = new OperatorPlayerCommandSender(
+                                player, world.getMinecraftServer());
                         for (String command : currentItemConfig.commandList) {
-                            world.getMinecraftServer().getCommandManager().executeCommand(player, command
+                            world.getMinecraftServer().getCommandManager().executeCommand(commandSender, command
                                     .replace("{player}", player.getName())
                                     .replace("{targetX}", String.valueOf(target.posX))
                                     .replace("{targetY}", String.valueOf(target.posY))
                                     .replace("{targetZ}", String.valueOf(target.posZ)));
                         }
+
+                        // Dedicated post-reward signal for optional integrations.
+                        MinecraftForge.EVENT_BUS.post(new PatRewardEvent(player, target, itemIdentifier));
 
                         cooldownMap.computeIfAbsent(player.getUniqueID(), k -> new HashMap<>())
                                 .put(itemIdentifier, currentTime);
